@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SRS — Medical Report AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary:   #2563EB;
+      --primary-d: #1D4ED8;
+      --success:   #10B981;
+      --warning:   #F59E0B;
+      --danger:    #EF4444;
+      --purple:    #7C3AED;
+      --bg:        #F8FAFC;
+      --surface:   #FFFFFF;
+      --border:    #E2E8F0;
+      --text:      #0F172A;
+      --text-2:    #475569;
+      --text-3:    #94A3B8;
+      --radius:    10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      width: 240px;
+      height: 100vh;
+      background: #0F172A;
+      overflow-y: auto;
+      padding: 24px 0;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      padding: 0 20px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo .product { font-size: 13px; font-weight: 700; color: #fff; }
+    .sidebar-logo .doc-type { font-size: 11px; color: #64748B; margin-top: 2px; }
+    .sidebar-logo .version { font-size: 10px; background: #2563EB; color: white; padding: 1px 7px; border-radius: 20px; display: inline-block; margin-top: 6px; }
+
+    .nav-section { padding: 0 12px; margin-bottom: 4px; }
+    .nav-label { font-size: 10px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 8px 4px; }
+
+    .nav-link {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #94A3B8;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .nav-link.active { background: #2563EB; color: #fff; font-weight: 600; }
+
+    /* ── Main ── */
+    .main {
+      margin-left: 240px;
+      padding: 48px 56px;
+      max-width: 960px;
+    }
+
+    /* ── Cover ── */
+    .cover {
+      background: linear-gradient(135deg, #0A1628 0%, #0D2144 50%, #0A1628 100%);
+      border-radius: 16px;
+      padding: 48px 48px 40px;
+      margin-bottom: 48px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover::before {
+      content: '🏥';
+      position: absolute;
+      right: 40px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 120px;
+      opacity: 0.08;
+    }
+
+    .cover-badge {
+      display: inline-block;
+      background: rgba(37,99,235,0.3);
+      border: 1px solid rgba(59,130,246,0.4);
+      color: #93C5FD;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+
+    .cover h1 {
+      font-size: 32px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .cover .subtitle {
+      font-size: 15px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 32px;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .meta-label { font-size: 10px; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.08em; }
+    .meta-value { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.9); }
+
+    /* ── Sections ── */
+    .section {
+      margin-bottom: 48px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-num {
+      background: var(--primary);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 20px 0 10px;
+    }
+
+    p { color: var(--text-2); margin-bottom: 10px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Requirement table ── */
+    .req-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .req-table th {
+      background: #F1F5F9;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
+    }
+    .req-table td {
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .req-table tr:last-child td { border-bottom: none; }
+    .req-table tr:hover td { background: #F8FAFC; }
+
+    .req-id {
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .badge-must   { background: #FEE2E2; color: #991B1B; }
+    .badge-should { background: #FEF3C7; color: #92400E; }
+    .badge-could  { background: #D1FAE5; color: #065F46; }
+    .badge-high   { background: #FEE2E2; color: #991B1B; }
+    .badge-med    { background: #FEF3C7; color: #92400E; }
+    .badge-low    { background: #D1FAE5; color: #065F46; }
+    .badge-done   { background: #D1FAE5; color: #065F46; }
+    .badge-future { background: #EFF6FF; color: #1D4ED8; }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .flow-step {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      min-width: 110px;
+    }
+
+    .flow-step.primary { background: #EFF6FF; border-color: #BFDBFE; color: var(--primary); }
+    .flow-step.success { background: #F0FDF4; border-color: #BBF7D0; color: #065F46; }
+    .flow-step.warning { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .flow-step.danger  { background: #FFF5F5; border-color: #FECACA; color: #991B1B; }
+
+    .flow-arrow {
+      font-size: 16px;
+      color: var(--text-3);
+      margin: 0 4px;
+    }
+
+    /* ── Architecture box ── */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .arch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .arch-box-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      margin-bottom: 10px;
+    }
+
+    .arch-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+
+    .arch-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* ── Code block ── */
+    pre {
+      background: #0F172A;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    code {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: #93C5FD;
+    }
+
+    pre code { color: #E2E8F0; }
+
+    .inline-code {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      background: #F1F5F9;
+      color: var(--primary);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* ── Info boxes ── */
+    .info-box {
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin: 12px 0;
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .info-box.blue   { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; }
+    .info-box.green  { background: #F0FDF4; border: 1px solid #BBF7D0; color: #166534; }
+    .info-box.yellow { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }
+    .info-box.red    { background: #FFF5F5; border: 1px solid #FECACA; color: #991B1B; }
+
+    /* ── Screen list ── */
+    .screen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .screen-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border-top: 3px solid var(--primary);
+    }
+
+    .screen-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .screen-desc {
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    ul { padding-right: 0; list-style: none; }
+    ul li {
+      font-size: 13px;
+      color: var(--text-2);
+      padding: 3px 0 3px 16px;
+      position: relative;
+    }
+    ul li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--primary);
+      font-size: 11px;
+    }
+
+    /* ── Revision history ── */
+    .rev-table { width: 100%; border-collapse: collapse; }
+    .rev-table th {
+      background: #F1F5F9;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 8px 14px;
+      text-align: left;
+    }
+    .rev-table td {
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 24px 20px; }
+      .arch-grid { grid-template-columns: 1fr; }
+      .screen-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     SIDEBAR
+══════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="product">🏥 Medical Report AI</div>
+    <div class="doc-type">Software Requirements Specification</div>
+    <span class="version">v1.0.0</span>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Document</div>
+    <a class="nav-link" href="#intro">1. Introduction</a>
+    <a class="nav-link" href="#overview">2. Product Overview</a>
+    <a class="nav-link" href="#users">3. User Classes</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Requirements</div>
+    <a class="nav-link" href="#functional">4. Functional</a>
+    <a class="nav-link" href="#nonfunctional">5. Non-Functional</a>
+    <a class="nav-link" href="#ui">6. UI/UX</a>
+    <a class="nav-link" href="#api">7. API Integration</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Design</div>
+    <a class="nav-link" href="#architecture">8. Architecture</a>
+    <a class="nav-link" href="#data">9. Data Model</a>
+    <a class="nav-link" href="#security">10. Security</a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Business</div>
+    <a class="nav-link" href="#business">11. Business Model</a>
+    <a class="nav-link" href="#constraints">12. Constraints</a>
+    <a class="nav-link" href="#future">13. Future Scope</a>
+    <a class="nav-link" href="#revisions">14. Revisions</a>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════
+     MAIN
+══════════════════════════════════ -->
+<main class="main">
+
+  <!-- Cover -->
+  <div class="cover">
+    <div class="cover-badge">SOFTWARE REQUIREMENTS SPECIFICATION</div>
+    <h1>Medical Report AI</h1>
+    <p class="subtitle">Chrome Extension — Arabic Medical Report Analyzer</p>
+    <div class="cover-meta">
+      <div class="meta-item">
+        <span class="meta-label">Version</span>
+        <span class="meta-value">1.0.0</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Date</span>
+        <span class="meta-value">June 2026</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Status</span>
+        <span class="meta-value">Released</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Author</span>
+        <span class="meta-value">Fady Kased</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Platform</span>
+        <span class="meta-value">Chrome Extension MV3</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Expiry</span>
+        <span class="meta-value">Dec 31, 2028</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 1. Introduction ══ -->
+  <section class="section" id="intro">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2 class="section-title">Introduction</h2>
+    </div>
+
+    <h3>1.1 Purpose</h3>
+    <p>
+      This document specifies all functional and non-functional requirements for the
+      <strong>Medical Report AI</strong> Chrome Extension. It serves as the authoritative
+      reference for development, testing, and future maintenance.
+    </p>
+
+    <h3>1.2 Scope</h3>
+    <p>
+      Medical Report AI is a browser extension that allows users to upload medical reports
+      (images, PDFs, or plain text) and receive an AI-powered analysis explained in simple
+      Arabic. The target audience is Arabic-speaking patients in the Gulf and Middle East
+      who struggle to interpret complex medical terminology.
+    </p>
+
+    <h3>1.3 Definitions</h3>
+    <table class="req-table">
+      <tr>
+        <th>Term</th>
+        <th>Definition</th>
+      </tr>
+      <tr><td class="req-id">MV3</td><td>Chrome Extension Manifest Version 3 — the current standard</td></tr>
+      <tr><td class="req-id">Service Worker</td><td>Background script that handles API calls (background.js)</td></tr>
+      <tr><td class="req-id">OpenRouter</td><td>AI API gateway used to access Claude Haiku 4.5</td></tr>
+      <tr><td class="req-id">Gumroad</td><td>E-commerce platform used for Pro license sales</td></tr>
+      <tr><td class="req-id">License Key</td><td>Unique UUID issued by Gumroad upon purchase</td></tr>
+      <tr><td class="req-id">FREE_LIMIT</td><td>Number of free analyses allowed before paywall (= 2)</td></tr>
+      <tr><td class="req-id">Vision API</td><td>Multimodal endpoint that accepts image + text input</td></tr>
+      <tr><td class="req-id">PDF.js</td><td>Mozilla library used for client-side PDF text extraction</td></tr>
+    </table>
+  </section>
+
+  <!-- ══ 2. Product Overview ══ -->
+  <section class="section" id="overview">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2 class="section-title">Product Overview</h2>
+    </div>
+
+    <h3>2.1 Product Perspective</h3>
+    <p>
+      The extension operates entirely within the Chrome browser as a popup. All AI processing
+      is performed server-side via the OpenRouter API. No backend server is maintained by the
+      product team — the extension communicates directly with third-party APIs.
+    </p>
+
+    <h3>2.2 User Flow</h3>
+    <div class="flow">
+      <div class="flow-step primary">Install Extension</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Upload Report</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step primary">AI Analysis</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step success">View Results</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step warning">Paywall (after 2)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step success">Buy Pro $3</div>
+    </div>
+
+    <h3>2.3 Product Functions Summary</h3>
+    <div class="card">
+      <div class="card-title">📄 Report Input Methods</div>
+      <ul>
+        <li>Image upload (JPG, PNG, WebP) — analyzed via Claude Vision API</li>
+        <li>PDF upload — text extracted via PDF.js then sent to AI</li>
+        <li>Plain text paste — direct analysis via text API</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">🔬 AI Analysis Output</div>
+      <ul>
+        <li>Overall health status (Normal / Needs Attention / Urgent)</li>
+        <li>Per-test breakdown with values, normal ranges, and simple explanations</li>
+        <li>Important warnings for abnormal values</li>
+        <li>Suggested questions to ask the doctor</li>
+        <li>General health advice</li>
+        <li>Mandatory medical disclaimer</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">💼 Monetization</div>
+      <ul>
+        <li>2 free reports (one-time, no reset)</li>
+        <li>Pro plan: $3 one-time lifetime payment via Gumroad</li>
+        <li>License key verification with max 2 device activations</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══ 3. User Classes ══ -->
+  <section class="section" id="users">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2 class="section-title">User Classes & Characteristics</h2>
+    </div>
+
+    <table class="req-table">
+      <tr>
+        <th>User Class</th>
+        <th>Description</th>
+        <th>Technical Level</th>
+        <th>Primary Need</th>
+      </tr>
+      <tr>
+        <td><strong>Free User</strong></td>
+        <td>Uses up to 2 free reports. No payment required.</td>
+        <td>Non-technical</td>
+        <td>Quick report understanding</td>
+      </tr>
+      <tr>
+        <td><strong>Pro User</strong></td>
+        <td>Paid $3 for unlimited access via Gumroad license.</td>
+        <td>Non-technical</td>
+        <td>Ongoing report analysis</td>
+      </tr>
+      <tr>
+        <td><strong>Developer / Admin</strong></td>
+        <td>Controls API key, Gumroad settings, version expiry.</td>
+        <td>High</td>
+        <td>Maintain and update the service</td>
+      </tr>
+    </table>
+
+    <h3>Target Market</h3>
+    <div class="info-box blue">
+      🌍 Primary: Arabic-speaking patients in the Gulf region (Saudi Arabia, Kuwait, UAE, Qatar, Bahrain, Oman) and the broader Middle East (Egypt, Jordan, Lebanon). Secondary market: Arabic diaspora in Europe and the US.
+    </div>
+  </section>
+
+  <!-- ══ 4. Functional Requirements ══ -->
+  <section class="section" id="functional">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2 class="section-title">Functional Requirements</h2>
+    </div>
+
+    <h3>4.1 Report Upload & Input</h3>
+    <table class="req-table">
+      <tr>
+        <th>ID</th>
+        <th>Requirement</th>
+        <th>Priority</th>
+        <th>Status</th>
+      </tr>
+      <tr>
+        <td class="req-id">FR-001</td>
+        <td>User can upload an image file (JPG, PNG, WebP) up to 10 MB</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-002</td>
+        <td>User can upload a PDF file up to 10 MB</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-003</td>
+        <td>User can paste plain text directly into a textarea</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-004</td>
+        <td>Drag and drop file upload onto the upload area</td>
+        <td><span class="badge badge-should">SHOULD</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-005</td>
+        <td>File preview shows filename after selection; removable via ✕ button</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+    </table>
+
+    <h3>4.2 AI Analysis</h3>
+    <table class="req-table">
+      <tr>
+        <th>ID</th>
+        <th>Requirement</th>
+        <th>Priority</th>
+        <th>Status</th>
+      </tr>
+      <tr>
+        <td class="req-id">FR-010</td>
+        <td>Images are converted to base64 and sent to Claude Haiku 4.5 Vision API</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-011</td>
+        <td>PDFs are processed via PDF.js to extract text, then sent to text API</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-012</td>
+        <td>AI returns structured JSON with: is_medical, overall_status, summary, results[], warnings[], doctor_questions[], advice, disclaimer</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-013</td>
+        <td>Each result item includes: name, value, normal_range, severity (ok/attention/urgent), explanation</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-014</td>
+        <td>Non-medical input returns is_medical: false with appropriate message</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-015</td>
+        <td>Loading screen shows 3 animated steps: extract → analyze → prepare</td>
+        <td><span class="badge badge-should">SHOULD</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+    </table>
+
+    <h3>4.3 Freemium & License</h3>
+    <table class="req-table">
+      <tr>
+        <th>ID</th>
+        <th>Requirement</th>
+        <th>Priority</th>
+        <th>Status</th>
+      </tr>
+      <tr>
+        <td class="req-id">FR-020</td>
+        <td>Free users limited to 2 reports. Counter persists across sessions via chrome.storage.local</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-021</td>
+        <td>After 2 reports, paywall screen is shown automatically</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-022</td>
+        <td>Paywall links to Gumroad product at medicalreportai.gumroad.com/l/kxlarr</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-023</td>
+        <td>License key verified via Gumroad API using product_id parameter</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-024</td>
+        <td>License key rejected if activation count exceeds 2 (anti-sharing)</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-025</td>
+        <td>Pro status and license key stored locally; survives browser restarts</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-026</td>
+        <td>Pro user can deactivate license from Settings drawer</td>
+        <td><span class="badge badge-should">SHOULD</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+    </table>
+
+    <h3>4.4 Version Expiry</h3>
+    <table class="req-table">
+      <tr>
+        <th>ID</th>
+        <th>Requirement</th>
+        <th>Priority</th>
+        <th>Status</th>
+      </tr>
+      <tr>
+        <td class="req-id">FR-030</td>
+        <td>Extension checks current date against VERSION_EXPIRY (2028-12-31) on every open</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-031</td>
+        <td>After expiry, screen-expired is shown to ALL users (free and Pro) before any other screen</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+      <tr>
+        <td class="req-id">FR-032</td>
+        <td>Expired screen shows current version number and a link to get the new version</td>
+        <td><span class="badge badge-must">MUST</span></td>
+        <td><span class="badge badge-done">✅ Done</span></td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- ══ 5. Non-Functional Requirements ══ -->
+  <section class="section" id="nonfunctional">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2 class="section-title">Non-Functional Requirements</h2>
+    </div>
+
+    <table class="req-table">
+      <tr>
+        <th>ID</th>
+        <th>Category</th>
+        <th>Requirement</th>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-001</td>
+        <td><strong>Performance</strong></td>
+        <td>Popup must open and render initial screen in &lt; 300ms</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-002</td>
+        <td><strong>Performance</strong></td>
+        <td>AI analysis response expected within 5–15 seconds depending on network</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-003</td>
+        <td><strong>Reliability</strong></td>
+        <td>All API errors must be caught and shown as user-friendly Arabic messages</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-004</td>
+        <td><strong>Security</strong></td>
+        <td>API key stored only in background.js (service worker), never in popup context</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-005</td>
+        <td><strong>Privacy</strong></td>
+        <td>No user PII collected. Report content is transient — not stored on any server</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-006</td>
+        <td><strong>Compatibility</strong></td>
+        <td>Must work on Chrome 88+ (Manifest V3 minimum)</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-007</td>
+        <td><strong>Usability</strong></td>
+        <td>Full RTL Arabic interface using Cairo Google Font</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-008</td>
+        <td><strong>Maintainability</strong></td>
+        <td>All API constants (key, model, product_id) defined at top of background.js</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-009</td>
+        <td><strong>File Size</strong></td>
+        <td>Extension ZIP must not exceed 10 MB (Chrome Web Store limit). Current: ~110 KB</td>
+      </tr>
+      <tr>
+        <td class="req-id">NFR-010</td>
+        <td><strong>Accessibility</strong></td>
+        <td>Minimum font size 12px. Colour contrast ratios meet WCAG AA</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- ══ 6. UI/UX Requirements ══ -->
+  <section class="section" id="ui">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2 class="section-title">UI / UX Requirements</h2>
+    </div>
+
+    <h3>6.1 Popup Dimensions</h3>
+    <div class="info-box blue">
+      📐 Width: <strong>560px</strong> | Min-height: <strong>580px</strong> | Scrollable content | No max-height cap
+    </div>
+
+    <h3>6.2 Screens</h3>
+    <div class="screen-grid">
+      <div class="screen-card">
+        <div class="screen-name">screen-upload</div>
+        <div class="screen-desc">Main entry. File drop zone, text input, analyze button, file preview. Default screen on open.</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-name">screen-loading</div>
+        <div class="screen-desc">3-step animated progress (extract → analyze → prepare). Shown during API call.</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-name">screen-result</div>
+        <div class="screen-desc">Status banner, test results list, warnings, doctor questions, advice, disclaimer, new report button.</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-name">screen-paywall</div>
+        <div class="screen-desc">Hero banner, 2×2 feature grid, Gumroad CTA button, license key entry link.</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-name">screen-license</div>
+        <div class="screen-desc">License key input field, verify button, inline error message display.</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-name">settings-drawer</div>
+        <div class="screen-desc">Slides in from right as overlay with backdrop. Subscription status, usage bar, deactivate. Scrollable.</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-name">screen-expired</div>
+        <div class="screen-desc">Shown when version expiry date passed. Blocks all other screens. Link to get new version.</div>
+      </div>
+    </div>
+
+    <h3>6.3 Persistent Header</h3>
+    <p>Sticky header visible on all screens contains: logo (🏥 Medical Report AI), PRO badge (hidden for free users), settings icon (⚙️), and a free-reports counter bar.</p>
+
+    <h3>6.4 Design System</h3>
+    <table class="req-table">
+      <tr><th>Token</th><th>Value</th><th>Usage</th></tr>
+      <tr><td class="req-id">--primary</td><td>#2563EB</td><td>Buttons, links, accents</td></tr>
+      <tr><td class="req-id">--success</td><td>#10B981</td><td>Normal results, confirmation</td></tr>
+      <tr><td class="req-id">--warning</td><td>#F59E0B</td><td>Attention results</td></tr>
+      <tr><td class="req-id">--danger</td><td>#EF4444</td><td>Urgent results, errors</td></tr>
+      <tr><td class="req-id">Font</td><td>Cairo (Google)</td><td>All Arabic and Latin text</td></tr>
+      <tr><td class="req-id">Direction</td><td>RTL</td><td>Entire popup</td></tr>
+      <tr><td class="req-id">Border-radius</td><td>12px</td><td>Cards, inputs, buttons</td></tr>
+    </table>
+  </section>
+
+  <!-- ══ 7. API Integration ══ -->
+  <section class="section" id="api">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2 class="section-title">External API Integration</h2>
+    </div>
+
+    <h3>7.1 OpenRouter — AI Analysis</h3>
+    <div class="card">
+      <div class="card-title">🔬 Text Analysis (analyzeReport)</div>
+      <pre><code>POST https://openrouter.ai/api/v1/chat/completions
+Model: anthropic/claude-haiku-4-5
+Max tokens: 1500 | Temperature: 0.3
+
+Body: { messages: [{ role: "user", content: PROMPT }] }
+Returns: JSON { is_medical, overall_status, summary, results[], ... }</code></pre>
+    </div>
+    <div class="card">
+      <div class="card-title">🖼️ Image Analysis (analyzeImage) — Vision/Multimodal</div>
+      <pre><code>POST https://openrouter.ai/api/v1/chat/completions
+Model: anthropic/claude-haiku-4-5
+
+Content: [
+  { type: "image_url", image_url: { url: "data:{mimeType};base64,{base64}" } },
+  { type: "text", text: imagePrompt }
+]</code></pre>
+    </div>
+    <div class="info-box yellow">
+      ⚠️ API Key is stored only in <span class="inline-code">background.js</span> (service worker context). It is never accessible from the popup DOM or content scripts.
+    </div>
+
+    <h3>7.2 Gumroad — License Verification</h3>
+    <div class="card">
+      <div class="card-title">🔑 License Verify (verifyLicense)</div>
+      <pre><code>POST https://api.gumroad.com/v2/licenses/verify
+Content-Type: application/x-www-form-urlencoded
+
+product_id: zFhIisPV39psverUb2iPfQ==
+license_key: {userInput}
+increment_uses_count: true
+
+✅ Success: data.success === true && data.uses <= 2
+❌ Fail:    data.success === false OR data.uses > 2</code></pre>
+    </div>
+
+    <h3>7.3 Error Handling Matrix</h3>
+    <table class="req-table">
+      <tr><th>HTTP Code</th><th>Scenario</th><th>User-facing Message (Arabic)</th></tr>
+      <tr><td class="req-id">401</td><td>Invalid API key</td><td>مفتاح API غير صحيح</td></tr>
+      <tr><td class="req-id">429</td><td>Rate limit exceeded</td><td>تم تجاوز الحد المسموح. أعد المحاولة بعد دقيقة</td></tr>
+      <tr><td class="req-id">Network Error</td><td>No internet</td><td>لا يوجد اتصال بالإنترنت</td></tr>
+      <tr><td class="req-id">JSON Parse Error</td><td>AI returns malformed JSON</td><td>خطأ في معالجة رد الذكاء الاصطناعي</td></tr>
+      <tr><td class="req-id">uses > 2</td><td>License shared on too many devices</td><td>تم تفعيل المفتاح على عدد كبير من الأجهزة</td></tr>
+    </table>
+  </section>
+
+  <!-- ══ 8. Architecture ══ -->
+  <section class="section" id="architecture">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2 class="section-title">System Architecture</h2>
+    </div>
+
+    <div class="arch-grid">
+      <div class="arch-box">
+        <div class="arch-box-title">📁 Extension Files</div>
+        <div class="arch-item"><div class="arch-dot"></div>manifest.json</div>
+        <div class="arch-item"><div class="arch-dot"></div>background.js (SW)</div>
+        <div class="arch-item"><div class="arch-dot"></div>popup.html</div>
+        <div class="arch-item"><div class="arch-dot"></div>popup.js</div>
+        <div class="arch-item"><div class="arch-dot"></div>popup.css</div>
+        <div class="arch-item"><div class="arch-dot"></div>libs/pdf.min.js</div>
+        <div class="arch-item"><div class="arch-dot"></div>icons/ (16, 48, 128)</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-box-title">⚙️ Chrome APIs Used</div>
+        <div class="arch-item"><div class="arch-dot"></div>chrome.storage.local</div>
+        <div class="arch-item"><div class="arch-dot"></div>chrome.runtime.onMessage</div>
+        <div class="arch-item"><div class="arch-dot"></div>chrome.runtime.sendMessage</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-box-title">🌐 External Services</div>
+        <div class="arch-item"><div class="arch-dot"></div>openrouter.ai (AI)</div>
+        <div class="arch-item"><div class="arch-dot"></div>api.gumroad.com (License)</div>
+        <div class="arch-item"><div class="arch-dot"></div>fonts.googleapis.com</div>
+      </div>
+    </div>
+
+    <h3>8.1 Message Passing Architecture</h3>
+    <div class="info-box blue">
+      <div>
+        <strong>popup.js</strong> never calls external APIs directly. All outbound HTTP requests go through <strong>background.js</strong> (service worker) via <span class="inline-code">chrome.runtime.sendMessage</span>. This keeps the API key isolated from the popup context and satisfies Chrome MV3 CSP requirements.
+      </div>
+    </div>
+
+    <div class="flow" style="margin-top:16px">
+      <div class="flow-step primary">popup.js<br><small>sendMessage(action)</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">background.js<br><small>onMessage listener</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step warning">OpenRouter API<br><small>fetch()</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">background.js<br><small>sendResponse()</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step success">popup.js<br><small>renderResult()</small></div>
+    </div>
+  </section>
+
+  <!-- ══ 9. Data Model ══ -->
+  <section class="section" id="data">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <h2 class="section-title">Data Model</h2>
+    </div>
+
+    <h3>9.1 Chrome Storage Schema</h3>
+    <pre><code>chrome.storage.local {
+  "reports_used": number,    // 0–2 for free users
+  "is_pro":       boolean,   // true after valid license activation
+  "license_key":  string     // UUID from Gumroad e.g. "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+}</code></pre>
+
+    <h3>9.2 AI Response Schema</h3>
+    <pre><code>{
+  "is_medical":      boolean,
+  "overall_status":  "normal" | "needs_attention" | "urgent",
+  "summary":         string,
+  "results": [{
+    "name":         string,
+    "value":        string,
+    "normal_range": string,
+    "severity":     "ok" | "attention" | "urgent",
+    "explanation":  string
+  }],
+  "warnings":         string[],
+  "doctor_questions": string[],
+  "advice":           string,
+  "disclaimer":       string
+}</code></pre>
+
+    <h3>9.3 App State (runtime only, not persisted)</h3>
+    <pre><code>appState = {
+  reportsUsed:     number,
+  isPro:           boolean,
+  licenseKey:      string,
+  currentFile:     File | null,
+  currentFileType: "image" | "pdf" | null
+}</code></pre>
+  </section>
+
+  <!-- ══ 10. Security ══ -->
+  <section class="section" id="security">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <h2 class="section-title">Security Requirements</h2>
+    </div>
+
+    <table class="req-table">
+      <tr><th>Threat</th><th>Mitigation</th></tr>
+      <tr>
+        <td><strong>API Key Exposure</strong></td>
+        <td>Key stored only in service worker (background.js). Not accessible from popup DOM or devtools console.</td>
+      </tr>
+      <tr>
+        <td><strong>License Key Sharing</strong></td>
+        <td>Gumroad increment_uses_count tracks activations. Keys with uses &gt; 2 are rejected.</td>
+      </tr>
+      <tr>
+        <td><strong>XSS via AI Response</strong></td>
+        <td>All AI output rendered via escHtml() function before inserting into DOM. No innerHTML with raw data.</td>
+      </tr>
+      <tr>
+        <td><strong>Malicious File Upload</strong></td>
+        <td>File type validated against whitelist (image/jpeg, image/png, image/webp, application/pdf). Size limited to 10 MB.</td>
+      </tr>
+      <tr>
+        <td><strong>Version Abuse</strong></td>
+        <td>Hardcoded expiry date (2028-12-31). After expiry all users must upgrade — prevents indefinite free usage.</td>
+      </tr>
+      <tr>
+        <td><strong>CSP Bypass</strong></td>
+        <td>Manifest V3 CSP: script-src 'self' — no inline scripts, no eval, no remote scripts.</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- ══ 11. Business Model ══ -->
+  <section class="section" id="business">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <h2 class="section-title">Business Model</h2>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🆓 Free Tier</div>
+      <ul>
+        <li>2 free report analyses — one-time, no monthly reset</li>
+        <li>Full feature access on free reports (same quality as Pro)</li>
+        <li>Paywall triggered after 2nd report is consumed</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✨ Pro Tier — $3 Lifetime</div>
+      <ul>
+        <li>Unlimited report analyses</li>
+        <li>Single one-time payment via Gumroad</li>
+        <li>License key sent via email after purchase</li>
+        <li>Activated on up to 2 devices per key</li>
+        <li>No subscription, no renewal</li>
+      </ul>
+    </div>
+
+    <h3>Distribution</h3>
+    <table class="req-table">
+      <tr><th>Channel</th><th>Details</th></tr>
+      <tr><td><strong>Chrome Web Store</strong></td><td>Primary distribution. $5 one-time developer fee. Direct install link.</td></tr>
+      <tr><td><strong>Gumroad Store</strong></td><td>medicalreportai.gumroad.com/l/kxlarr — payment + license key delivery</td></tr>
+      <tr><td><strong>Marketing</strong></td><td>WhatsApp groups, Facebook Arabic medical communities, Gulf health forums</td></tr>
+    </table>
+  </section>
+
+  <!-- ══ 12. Constraints ══ -->
+  <section class="section" id="constraints">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <h2 class="section-title">Constraints & Assumptions</h2>
+    </div>
+
+    <h3>Technical Constraints</h3>
+    <ul>
+      <li>Chrome Extension Manifest V3 — no background pages, service workers only</li>
+      <li>No server-side component — all logic in client extension + third-party APIs</li>
+      <li>PDF image scans (non-text PDFs) not supported — user must upload as image instead</li>
+      <li>Internet connection required for all AI analysis and license verification</li>
+      <li>Tesseract.js OCR not used — replaced by Claude Vision (CSP incompatibility)</li>
+    </ul>
+
+    <h3>Business Constraints</h3>
+    <ul>
+      <li>Price fixed at $3 USD for v1.0 — may increase in v2.0 based on user growth</li>
+      <li>Version expires 2028-12-31 — forces upgrade to future version</li>
+      <li>Gumroad takes ~3.5–5% + $0.30 per transaction as platform fee</li>
+      <li>OpenRouter API costs ~$0.001–0.003 per analysis (Claude Haiku pricing)</li>
+    </ul>
+
+    <h3>Legal / Compliance</h3>
+    <div class="info-box red">
+      ⚠️ The extension is NOT a medical device. All output is for educational awareness only. A mandatory medical disclaimer is displayed on every result screen. Users are explicitly warned that AI output does not replace professional medical advice.
+    </div>
+  </section>
+
+  <!-- ══ 13. Future Scope ══ -->
+  <section class="section" id="future">
+    <div class="section-header">
+      <div class="section-num">13</div>
+      <h2 class="section-title">Future Scope (v2.0)</h2>
+    </div>
+
+    <table class="req-table">
+      <tr><th>Feature</th><th>Description</th><th>Priority</th></tr>
+      <tr>
+        <td><strong>English Language Support</strong></td>
+        <td>Language toggle for European and US markets</td>
+        <td><span class="badge badge-future">Planned</span></td>
+      </tr>
+      <tr>
+        <td><strong>Report History</strong></td>
+        <td>Store past analyses locally for comparison over time</td>
+        <td><span class="badge badge-future">Planned</span></td>
+      </tr>
+      <tr>
+        <td><strong>PDF Export</strong></td>
+        <td>Export analysis result as printable PDF</td>
+        <td><span class="badge badge-future">Planned</span></td>
+      </tr>
+      <tr>
+        <td><strong>Price Adjustment</strong></td>
+        <td>Increase Pro price as user base grows</td>
+        <td><span class="badge badge-future">Planned</span></td>
+      </tr>
+      <tr>
+        <td><strong>Team / Family Plan</strong></td>
+        <td>One license for 5 devices for families</td>
+        <td><span class="badge badge-future">Planned</span></td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- ══ 14. Revision History ══ -->
+  <section class="section" id="revisions">
+    <div class="section-header">
+      <div class="section-num">14</div>
+      <h2 class="section-title">Revision History</h2>
+    </div>
+
+    <table class="rev-table">
+      <tr>
+        <th>Version</th>
+        <th>Date</th>
+        <th>Author</th>
+        <th>Changes</th>
+      </tr>
+      <tr>
+        <td>1.0.0</td>
+        <td>June 2026</td>
+        <td>Fady Kased</td>
+        <td>Initial release — full feature set including Vision API, Gumroad license, settings drawer, expiry system</td>
+      </tr>
+    </table>
+  </section>
+
+</main>
+</body>
+</html>

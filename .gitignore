@@ -1,0 +1,15 @@
+# Build output
+*.zip
+
+# Dev tools
+create-cover.html
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp

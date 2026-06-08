@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سياسة الخصوصية - Medical Report AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: #F8FAFC;
+      color: #1E293B;
+      line-height: 1.9;
+      padding: 40px 20px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 900;
+      color: #2563EB;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #94A3B8;
+      margin-bottom: 30px;
+    }
+
+    .section {
+      background: #fff;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+
+    .section h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1E293B;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p, li {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    ul {
+      padding-right: 22px;
+    }
+
+    ul li {
+      margin-bottom: 5px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #EFF6FF;
+      color: #2563EB;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .highlight {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #166534;
+      margin-top: 10px;
+    }
+
+    .warning-box {
+      background: #FFF5F5;
+      border: 1px solid #FECACA;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: #991B1B;
+      margin-bottom: 16px;
+      line-height: 1.8;
+    }
+
+    .contact-link {
+      color: #2563EB;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .contact-link:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #CBD5E1;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span style="font-size:30px">🏥</span>
+    <h1>سياسة الخصوصية</h1>
+  </div>
+  <div class="subtitle">Medical Report AI · آخر تحديث: يونيو 2026 · الإصدار 1.0.0</div>
+
+  <!-- المقدمة -->
+  <div class="section">
+    <h2>📄 نظرة عامة</h2>
+    <p>
+      يوضح هذا المستند كيفية تعامل امتداد <strong>Medical Report AI</strong> مع بياناتك.
+      نولي خصوصيتك أهمية قصوى — لا نجمع بيانات شخصية، ولا نبيع أي معلومات لأطراف ثالثة.
+    </p>
+    <div class="highlight">
+      ✅ جميع البيانات تُحفظ محلياً على جهازك فقط ولا تصل إلى أي خادم خاص بنا.
+    </div>
+  </div>
+
+  <!-- البيانات المحفوظة -->
+  <div class="section">
+    <h2>💾 البيانات التي نحفظها محلياً</h2>
+    <span class="badge">Chrome Storage API — على جهازك فقط</span>
+    <ul>
+      <li>عدد التقارير المستخدمة (الحد المجاني: تقريران لمرة واحدة)</li>
+      <li>مفتاح الترخيص (License Key) عند تفعيل Pro</li>
+      <li>حالة الاشتراك (مجاني / Pro)</li>
+    </ul>
+    <p style="margin-top:8px">
+      لا تُرسَل هذه البيانات إلى أي خادم خاص بنا في أي وقت.
+    </p>
+  </div>
+
+  <!-- معالجة التقارير -->
+  <div class="section">
+    <h2>🔬 معالجة التقارير الطبية</h2>
+    <p>
+      عند تحليل تقرير طبي (نصاً أو صورة أو PDF)، يُرسَل محتواه إلى
+      <strong>API</strong> لمعالجته بالذكاء الاصطناعي (Claude AI).
+      هذا الإرسال مؤقت لأغراض التحليل فقط.
+    </p>
+    <ul>
+      <li>لا نحتفظ بنسخة من التقرير على أي خادم</li>
+      <li>لا يُرتبط التقرير بهويتك الشخصية</li>
+      <!-- <li>يخضع معالجة البيانات من OpenRouter لسياستهم على
+        <a class="contact-link" href="https://openrouter.ai/privacy" target="_blank">openrouter.ai/privacy</a>
+      </li> -->
+    </ul>
+  </div>
+
+  <!-- التحقق من الترخيص -->
+  <div class="section">
+    <h2>🔑 التحقق من مفتاح الترخيص</h2>
+    <p>
+      عند إدخال مفتاح الترخيص، يُرسَل المفتاح فقط إلى <strong>Gumroad API</strong>
+      للتحقق من صلاحيته. لا نرسل أي بيانات شخصية أخرى.
+      يخضع هذا لسياسة خصوصية Gumroad على
+      <a class="contact-link" href="https://gumroad.com/privacy" target="_blank">gumroad.com/privacy</a>.
+    </p>
+  </div>
+
+  <!-- ما لا نفعله -->
+  <div class="section">
+    <h2>🚫 ما لا نفعله أبداً</h2>
+    <ul>
+      <li>لا نبيع أي بيانات لأطراف ثالثة</li>
+      <li>لا نستخدم ملفات تتبع (cookies) أو تقنيات تتبع</li>
+      <li>لا نجمع معلومات تعريف شخصية (اسم، بريد إلكتروني، موقع جغرافي)</li>
+      <li>لا نحتفظ بمحتوى التقارير الطبية على أي خادم</li>
+      <li>لا نشارك بياناتك مع أي جهة إعلانية</li>
+    </ul>
+  </div>
+
+  <!-- صلاحية النسخة -->
+  <div class="section">
+    <h2>⏰ صلاحية الإصدار</h2>
+    <p>
+      يحتوي الامتداد على تاريخ انتهاء صلاحية مدمج (<strong>31 ديسمبر 2028</strong>).
+      بعد هذا التاريخ، يُطلب منك تحديث الامتداد للاستمرار في الاستخدام.
+      يهدف هذا إلى ضمان حصولك على أحدث إصدار آمن ومحدّث.
+    </p>
+  </div>
+
+  <!-- التنبيه الطبي -->
+  <div class="warning-box">
+    ⚕️ <strong>تنبيه طبي مهم:</strong> هذا الامتداد مخصص للتوعية العامة فقط وليس بديلاً
+    عن الاستشارة الطبية المتخصصة. لا تتخذ أي قرارات صحية بناءً على نتائجه وحدها.
+    راجع طبيبك المختص دائماً قبل اتخاذ أي قرار علاجي.
+  </div>
+
+  <!-- التواصل -->
+  <div class="section">
+    <h2>📞 التواصل معنا</h2>
+    <p>
+      لأي استفسارات بشأن الخصوصية أو لممارسة حقوقك في البيانات،
+      تواصل معنا عبر صفحة المنتج على
+      <a class="contact-link" href="https://medicalreportai.gumroad.com/l/kxlarr" target="_blank">Gumroad</a>
+      أو عبر صفحة الامتداد على Chrome Web Store.
+    </p>
+  </div>
+
+  <!-- التحديثات -->
+  <div class="section">
+    <h2>🔄 تحديثات السياسة</h2>
+    <p>
+      قد نحدث هذه السياسة بشكل دوري لمواكبة التغييرات في الامتداد أو المتطلبات القانونية.
+      سيتم إشعارك بأي تغييرات جوهرية عبر تحديث الامتداد. تاريخ آخر تعديل مذكور أعلى الصفحة.
+    </p>
+  </div>
+
+  <div class="footer">
+    Medical Report AI © 2026 · جميع الحقوق محفوظة
+  </div>
+
+</body>
+</html>

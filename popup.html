@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Report AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <!-- ============================
+       Header ثابت في كل الشاشات
+       ============================ -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-logo">
+        <span class="logo-icon">🏥</span>
+        <span class="logo-text">Medical Report AI</span>
+      </div>
+      <div class="header-actions">
+        <span id="pro-badge" class="pro-badge hidden">PRO ✨</span>
+        <button id="btn-settings" class="icon-btn" title="الإعدادات">⚙️</button>
+      </div>
+    </div>
+    <!-- شريط عداد التقارير -->
+    <div id="reports-counter-bar" class="counter-bar">
+      <span id="counter-text">متبقي <strong id="reports-left">2</strong> تقارير مجانية</span>
+      <div class="counter-progress">
+        <div id="counter-fill" class="counter-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================
+       الشاشة 1: رفع التقرير
+       ============================ -->
+  <div id="screen-upload" class="screen active">
+    <div class="upload-area" id="upload-area">
+      <div class="upload-icon">📄</div>
+      <div class="upload-title">ارفع تقريرك الطبي</div>
+      <div class="upload-subtitle">صورة JPG/PNG أو ملف PDF أو انسخ النص</div>
+      <button class="btn btn-primary btn-upload" id="btn-upload-file">
+        📎 اختر ملف
+      </button>
+      <input type="file" id="file-input" accept="image/*,.pdf" hidden>
+    </div>
+
+    <div class="divider"><span>أو</span></div>
+
+    <div class="text-input-area">
+      <label class="input-label">الصق نص التقرير مباشرة:</label>
+      <textarea
+        id="report-text"
+        class="report-textarea"
+        placeholder="انسخ نص التقرير الطبي هنا..."
+        rows="4"
+      ></textarea>
+    </div>
+
+    <button class="btn btn-primary btn-analyze" id="btn-analyze">
+      🔬 حلل التقرير
+    </button>
+
+    <!-- معاينة الملف المرفوع -->
+    <div id="file-preview" class="file-preview hidden">
+      <div class="preview-info">
+        <span class="preview-icon">📄</span>
+        <span id="preview-name" class="preview-name">اسم الملف</span>
+        <button id="btn-remove-file" class="remove-btn">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       الشاشة 2: جاري التحليل
+       ============================ -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-container">
+      <div class="loading-animation">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring delay-1"></div>
+        <div class="pulse-ring delay-2"></div>
+        <span class="loading-icon">🔬</span>
+      </div>
+      <div class="loading-title">جاري تحليل تقريرك...</div>
+      <div class="loading-steps">
+        <div class="loading-step active" id="step-extract">
+          <span class="step-dot"></span>
+          <span>استخراج النص</span>
+        </div>
+        <div class="loading-step" id="step-analyze">
+          <span class="step-dot"></span>
+          <span>تحليل بالذكاء الاصطناعي</span>
+        </div>
+        <div class="loading-step" id="step-prepare">
+          <span class="step-dot"></span>
+          <span>تجهيز النتائج</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       الشاشة 3: النتائج
+       ============================ -->
+  <div id="screen-result" class="screen">
+    <!-- حالة عامة -->
+    <div id="status-banner" class="status-banner">
+      <span id="status-icon" class="status-icon">✅</span>
+      <div class="status-info">
+        <div id="status-title" class="status-title">الحالة العامة</div>
+        <div id="status-summary" class="status-summary">الملخص</div>
+      </div>
+    </div>
+
+    <!-- تفاصيل النتائج -->
+    <div class="results-section">
+      <div class="section-title">📊 تفاصيل الفحوصات</div>
+      <div id="results-list" class="results-list"></div>
+    </div>
+
+    <!-- تحذيرات -->
+    <div id="warnings-section" class="warnings-section hidden">
+      <div class="section-title">⚠️ تنبيهات مهمة</div>
+      <div id="warnings-list" class="warnings-list"></div>
+    </div>
+
+    <!-- أسئلة للدكتور -->
+    <div id="questions-section" class="questions-section hidden">
+      <div class="section-title">❓ اسأل دكتورك</div>
+      <div id="questions-list" class="questions-list"></div>
+    </div>
+
+    <!-- نصيحة -->
+    <div id="advice-section" class="advice-section hidden">
+      <div class="section-title">💡 نصيحة</div>
+      <div id="advice-text" class="advice-text"></div>
+    </div>
+
+    <!-- Disclaimer طبي - إلزامي دائماً -->
+    <div class="medical-disclaimer">
+      <span class="disclaimer-icon">⚕️</span>
+      <span id="disclaimer-text">هذا التحليل للتوعية العامة فقط وليس تشخيصاً طبياً. راجع طبيبك دائماً قبل اتخاذ أي قرار صحي.</span>
+    </div>
+
+    <button class="btn btn-outline btn-new" id="btn-new-report">
+      + تقرير جديد
+    </button>
+  </div>
+
+  <!-- ============================
+       الشاشة 4: Paywall
+       ============================ -->
+  <div id="screen-paywall" class="screen">
+    <div class="paywall-container">
+
+      <!-- Hero Banner -->
+      <div class="paywall-hero">
+        <div class="paywall-hero-icon">🔒</div>
+        <div class="paywall-title">انتهت تقاريرك المجانية</div>
+        <div class="paywall-subtitle">استخدمت تقريريك المجانيين — فعّل Pro للاستمرار</div>
+        <div class="paywall-price-tag">⚡ $3 فقط — مدى الحياة</div>
+      </div>
+
+      <!-- Features Grid 2x2 -->
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-card-icon">♾️</span>
+          <span>تقارير غير محدودة</span>
+        </div>
+        <div class="feature-card">
+          <span class="feature-card-icon">📋</span>
+          <span>شرح تفصيلي كامل</span>
+        </div>
+        <div class="feature-card">
+          <span class="feature-card-icon">❓</span>
+          <span>أسئلة للدكتور</span>
+        </div>
+        <div class="feature-card">
+          <span class="feature-card-icon">📄</span>
+          <span>صور و PDF</span>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="paywall-cta">
+        <a
+          id="btn-goto-gumroad"
+          href="https://medicalreportai.gumroad.com/l/kxlarr"
+          target="_blank"
+          class="btn btn-primary btn-gumroad"
+        >
+          🛒 احصل على Pro الآن — $3 فقط
+        </a>
+        <button class="btn btn-outline" id="btn-enter-license-from-paywall">
+          🔑 عندي مفتاح ترخيص
+        </button>
+        <div class="paywall-guarantee">🔒 دفع آمن عبر Gumroad • ضمان استرداد 30 يوم</div>
+        <div class="paywall-guarantee">⚠️ مفتاح الترخيص شخصي وغير قابل للمشاركة أو النقل</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================
+       الشاشة 5: إدخال License Key
+       ============================ -->
+  <div id="screen-license" class="screen">
+    <div class="license-container">
+      <div class="license-icon">🔑</div>
+      <div class="license-title">تفعيل Pro</div>
+      <div class="license-subtitle">
+        أدخل مفتاح الترخيص الذي وصلك عبر البريد الإلكتروني من Gumroad
+      </div>
+
+      <input
+        type="text"
+        id="license-input"
+        class="license-input"
+        placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+        dir="ltr"
+      >
+
+      <div id="license-error" class="license-error hidden">
+        ❌ <span id="license-error-text">مفتاح غير صحيح</span>
+      </div>
+
+      <button class="btn btn-primary" id="btn-verify-license">
+        ✅ تحقق وفعّل
+      </button>
+
+      <button class="btn btn-outline btn-back" id="btn-back-from-license">
+        ← رجوع
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================
+       Backdrop for Settings Drawer
+       ============================ -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+
+  <!-- ============================
+       Settings Drawer (slides in)
+       ============================ -->
+  <div id="settings-drawer">
+    <!-- Sticky header with close button -->
+    <div class="drawer-header">
+      <span class="drawer-title">⚙️ الإعدادات</span>
+      <button id="btn-close-settings" class="drawer-close">✕</button>
+    </div>
+
+    <div class="settings-body">
+
+      <!-- حالة الاشتراك -->
+      <div class="subscription-card" id="subscription-card">
+        <div class="sub-status">
+          <span id="sub-icon">🆓</span>
+          <div class="sub-info">
+            <div id="sub-plan-name" class="sub-plan-name">الخطة المجانية</div>
+            <div id="sub-plan-desc" class="sub-plan-desc">5 تقارير مجانية</div>
+          </div>
+        </div>
+        <div id="sub-upgrade-btn-container">
+          <button class="btn btn-primary btn-sm" id="btn-upgrade-from-settings">
+            ترقية إلى Pro
+          </button>
+        </div>
+      </div>
+
+      <!-- عداد التقارير -->
+      <div id="free-usage-section" class="usage-section">
+        <div class="usage-label">التقارير المستخدمة</div>
+        <div class="usage-bar-container">
+          <div id="usage-fill" class="usage-fill"></div>
+        </div>
+        <div id="usage-text" class="usage-text">0 من 5 مستخدمة</div>
+      </div>
+
+      <!-- License Pro فقط -->
+      <div id="pro-license-section" class="pro-section hidden">
+        <div class="pro-label">مفتاح الترخيص:</div>
+        <div id="pro-license-key" class="pro-license-key">—</div>
+        <button class="btn btn-outline btn-sm btn-danger" id="btn-deactivate">
+          إلغاء التفعيل
+        </button>
+      </div>
+
+      <!-- تفعيل من الإعدادات -->
+      <div id="activate-from-settings" class="activate-section">
+        <button class="btn btn-outline" id="btn-enter-license-from-settings">
+          🔑 تفعيل بمفتاح ترخيص
+        </button>
+      </div>
+
+      <!-- روابط قانونية -->
+      <div class="legal-links">
+        <a href="privacy-policy.html" target="_blank" class="legal-link">سياسة الخصوصية</a>
+        <span class="legal-sep">•</span>
+        <a href="terms.html" target="_blank" class="legal-link">شروط الاستخدام</a>
+      </div>
+
+      <div class="app-version">الإصدار 1.0.0</div>
+
+    </div>
+  </div>
+
+  <!-- ============================
+       شاشة انتهاء الصلاحية
+       ============================ -->
+  <div id="screen-expired" class="screen">
+    <div class="expired-container">
+      <div class="expired-icon">⏰</div>
+      <div class="expired-title">انتهت صلاحية هذا الإصدار</div>
+      <div class="expired-subtitle">
+        يرجى تحديث الامتداد للاستمرار في استخدام<br>
+        <strong>Medical Report AI</strong>
+      </div>
+      <div class="expired-version">الإصدار الحالي: <span id="expired-version-num">1.0.0</span></div>
+      <a
+        href="https://medicalreportai.gumroad.com/l/kxlarr"
+        target="_blank"
+        class="btn btn-primary"
+      >
+        🔄 احصل على الإصدار الجديد
+      </a>
+    </div>
+  </div>
+
+  <!-- ============================
+       رسالة خطأ عامة (Toast)
+       ============================ -->
+  <div id="toast" class="toast hidden">
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- المكتبات -->
+  <script src="libs/pdf.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
